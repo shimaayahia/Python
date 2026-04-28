@@ -1,0 +1,73 @@
+# Loading in required libraries
+import pandas as pd
+import seaborn as sns
+import numpy as np
+import matplotlib.pyplot as plt
+# Read file
+nobel = pd.read_csv("data/nobel.csv")
+
+# Add 'decade' column
+nobel['decade'] =(nobel['year'] // 10) *10
+
+# Top gender
+top_gender = nobel['sex'].value_counts().index[0]
+top_gender_plot = sns.countplot(x= 'sex', data = nobel )
+plt.show()
+print('Top gender is: ' + str(top_gender))
+# Top country
+
+top_country = nobel['birth_country'].value_counts().index[0]
+print('Top country is : ' + str(top_country))
+
+# Which decade had the highest ratio of US-born Nobel Prize winners
+usa_winners_ratio = nobel.groupby('decade').apply(
+    lambda x: (x['birth_country']== 'United States of America').sum() / len(x)
+).reset_index()
+usa_winners_ratio.columns = ['decade', 'ratio']
+max_decade_usa_plot = sns.barplot(x= 'decade',y= 'ratio', data = usa_winners_ratio)
+max_decade_usa_plot.set_title('USA Winners Ratio')
+plt.show()
+
+max_decade_usa = usa_winners_ratio.loc[usa_winners_ratio['ratio'].idxmax(), 'decade']
+print("max decade USA winners is: " + str(max_decade_usa))
+
+# Which decade and Nobel Prize category combination had the highest proportion of female laureates
+femal_perc = nobel.groupby(['decade', 'category']).apply(
+    lambda x: (x['sex']== 'Female').sum()/len(x)
+).reset_index()
+
+femal_perc.columns = ['decade', 'category', 'ratio']
+max_female_dict_plot = sns.relplot(x= 'decade', y= 'ratio', data = femal_perc,kind = 'line', hue = 'category')
+plt.show()
+
+max_female_pair = femal_perc.loc[femal_perc['ratio'].idxmax()]
+max_female_dict = { max_female_pair['decade'] : max_female_pair['category']}
+print(" max female wins: " + str(max_female_pair))
+
+
+# Who was the first woman to receive a Nobel Prize, and in what category?
+
+first_female = nobel[nobel['sex'] == 'Female'].iloc[0]
+first_woman_name = first_female['full_name']
+first_woman_category = first_female['category']
+first_woman_year = first_female['year']
+
+print('First female to won Nobel prize is '+str(first_woman_name)+' in category: ' + str(first_woman_category)+' in year: '+str(first_woman_year))
+
+# Which individuals or organizations have won more than one Nobel Prize throughout the years?
+
+repeated_indv = nobel['full_name'].value_counts()
+repeated1 = repeated_indv[repeated_indv > 1]
+repeated1 = repeated1.reset_index()
+repeated1.columns = ['name', 'count']
+repeat_list = repeated1['name'].tolist()
+
+
+# In case you want to combine both names and organizations:
+#repeated_org = nobel['organization_name'].value_counts()
+#repeated2 = repeated_org[repeated_org > 1]
+#repeated2 = repeated2.reset_index()
+#repeated2.columns = ['name', 'count']
+
+#repeat_list = pd.concat([repeated1 , repeated2])['name'].tolist()
+repeat_list
